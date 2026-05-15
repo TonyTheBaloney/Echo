@@ -11,8 +11,6 @@ base_timeout = 30;
 base_workers = 4;
 
 -- Computed/derived values using arithmetic
-read_timeout  = base_timeout * 2;
-write_timeout = base_timeout * 3;
 worker_count  = base_workers * 2;
 
 -- A helper "function" binding: takes an environment tag and returns a record
@@ -28,8 +26,8 @@ make_db_config env_tag = {
 server = {
     host            = host,
     port            = port,
-    read_timeout    = read_timeout,
-    write_timeout   = write_timeout,
+    read_timeout    = base_timeout * 2,
+    write_timeout   = base_timeout * 3,
     workers         = worker_count,
     keep_alive      = true,
 };

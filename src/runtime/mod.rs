@@ -2,11 +2,12 @@ use chumsky::container::Seq;
 
 use crate::parser::{self, Program};
 
-use std::{collections::HashMap, sync::Arc};
+use std::{collections::HashMap};
 
 #[derive(Debug)]
 pub struct StackFrame<'src>  {
     pub variables: std::collections::HashMap<String, parser::Expr<'src>>,
+    pub functions: std::collections::HashMap<String, parser::Expr<'src>>,
     pub return_address: Option<&'src StackFrame<'src>>,
 }
 
@@ -19,6 +20,7 @@ impl<'src> Runtime<'src> {
     pub fn new() -> Self {
         let initial_frame: StackFrame<'src> = StackFrame {
             variables: HashMap::new(),
+            functions: HashMap::new(),
             return_address: None,
         };
         Runtime { function_stack: vec![initial_frame] }
@@ -38,6 +40,7 @@ impl<'src> Runtime<'src> {
                 if patterns.len() > 0 {
                     // This is a function declaration
                     println!("{:?}", patterns)
+
                 }
                 let rhs_val: parser::Expr<'src> = self.eval_expr(value)?;
 
