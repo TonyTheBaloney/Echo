@@ -28,6 +28,7 @@ pub enum Pattern<'src> {
     Variable(&'src str),
     Wildcard,
     Tuple(Vec<Pattern<'src>>),
+    Error,
 }
 
 #[derive(Debug, Clone)]
@@ -100,9 +101,11 @@ where
 
     let expr_parser = parser_expr();
 
-    let pattern_parser = select!{ Token:: Identifier(ident) => {
-        ident  
-    }}.repeated().collect::<Vec<_>>().map(|idents| idents).or_not();
+    let pattern_parser = parser_pattern()
+        .repeated()
+        .collect::<Vec<_>>()
+        .map(|idents| idents)
+        .or_not();
 
     let binding_decl = select! { Token::Identifier(ident) => {
         ident
@@ -114,16 +117,27 @@ where
     .map(|((ident, pattern), expr)| Decl::Binding {
         identifier: ident,
         type_annotation: None,
-        patterns: vec![],
+        patterns: pattern.unwrap_or(vec![]),
         value: expr,
     });
 
     use_decl.or(binding_decl)
 }
 
-// pub fn parser_pattern<'tokens, 'src: 'tokens, I>() -> impl Parser<'tokens, I, Pattern<'src>, extra::Err<Rich<'tokens, Token<'src>>>>{
-
-// }
+pub fn parser_pattern<'tokens, 'src: 'tokens, I>()
+-> impl Parser<'tokens, I, Pattern<'src>, extra::Err<Rich<'tokens, Token<'src>>>>
+where
+    I: ValueInput<'tokens, Token = Token<'src>, Span = SimpleSpan>,
+{
+    select! {
+        Token::Identifier(variable_name) => {
+            Pattern::Variable(variable_name)
+        },
+        Token::Boolean(boolean) => {
+            Pattern::Boolean(boolean == "true")
+        }
+    }
+}
 
 pub fn parser_expr<'tokens, 'src: 'tokens, I>()
 -> impl Parser<'tokens, I, Expr<'src>, extra::Err<Rich<'tokens, Token<'src>>>>

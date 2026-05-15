@@ -1,0 +1,73 @@
+-- Application configuration
+-- This language shines where JSON would require repetition
+
+-- use "std/net" as net;
+-- use "std/env" as env;
+
+-- Shared constants (referenced by name below)
+host = "0.0.0.0";
+port = 8080;
+base_timeout = 30;
+base_workers = 4;
+
+-- Computed/derived values using arithmetic
+read_timeout  = base_timeout * 2;
+write_timeout = base_timeout * 3;
+worker_count  = base_workers * 2;
+
+-- A helper "function" binding: takes an environment tag and returns a record
+make_db_config env_tag = {
+    host     = "db.internal",
+    port     = 5432,
+    pool_min = base_workers,
+    pool_max = base_workers * 4,
+    ssl      = true,
+};
+
+-- Top-level server config record
+server = {
+    host            = host,
+    port            = port,
+    read_timeout    = read_timeout,
+    write_timeout   = write_timeout,
+    workers         = worker_count,
+    keep_alive      = true,
+};
+
+-- Cache config, reusing the port arithmetic
+cache = {
+    host     = "cache.internal",
+    port     = 6379,
+    ttl      = base_timeout * 20,
+    max_size = 1024 * 1024 * 512,
+};
+
+-- Auth config, demonstrating string values and booleans together
+auth = {
+    provider       = "oauth2",
+    token_endpoint = "https://auth.internal/token",
+    public_key     = "keys/public.pem",
+    verify_ssl     = true,
+    timeout        = base_timeout,
+};
+
+-- Feature flags section — impossible to keep DRY in JSON
+is_production    = false;
+enable_metrics   = true;
+enable_profiling = false;
+enable_debug     = true;
+
+-- Rate limiting: uses multiplication for derived limits
+rate_limits = {
+    requests_per_second = base_workers * 50,
+    burst               = base_workers * 100,
+    enabled             = true,
+};
+
+-- Logging config
+logging = {
+    level      = "info",
+    format     = "json",
+    output     = "stdout",
+    max_size   = 1024 * 100,
+};

@@ -99,6 +99,8 @@ pub enum Token<'src> {
 
     #[regex(r"[ \t\f\n]+", logos::skip)]
     Whitespace,
+    #[regex(r"--[^\n]*", logos::skip, allow_greedy = true)]
+    Comments,
 }
 
 impl Display for Token<'_> {
@@ -142,6 +144,7 @@ impl Display for Token<'_> {
             Token::SquareOpen => write!(f, "["),
             Token::SquareClose => write!(f, "]"),
             Token::SemiColon => write!(f, ";"),
+            Token::Comments => write!(f, "<comment>")
         }
     }
 }

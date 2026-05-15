@@ -2,12 +2,12 @@ use chumsky::container::Seq;
 
 use crate::parser::{self, Program};
 
-use std::collections::HashMap;
+use std::{collections::HashMap, sync::Arc};
 
 #[derive(Debug)]
 pub struct StackFrame<'src>  {
     pub variables: std::collections::HashMap<String, parser::Expr<'src>>,
-    pub return_address: Option<usize>,
+    pub return_address: Option<&'src StackFrame<'src>>,
 }
 
 
@@ -35,8 +35,9 @@ impl<'src> Runtime<'src> {
     pub fn eval_decl(&mut self, stmt: parser::Decl<'src>) -> Result<(), String> {
         match stmt {
             parser::Decl::Binding { identifier, type_annotation, patterns, value } => {
-                if (patterns.len() > 0) {
+                if patterns.len() > 0 {
                     // This is a function declaration
+                    println!("{:?}", patterns)
                 }
                 let rhs_val: parser::Expr<'src> = self.eval_expr(value)?;
 
@@ -56,7 +57,19 @@ impl<'src> Runtime<'src> {
         match expr {
             parser::Expr::Number(n) => Ok(parser::Expr::Number(n)),
             parser::Expr::Boolean(b) => Ok(parser::Expr::Boolean(b)),
-            parser::Expr::Identifier(name) => Err(format!("Undefined variable: {}", name)),
+            parser::Expr::Identifier(name) => {
+                match self.function_stack.last() {
+                    Some(stack) => {
+                        match stack.variables.get(name) {
+                            Some(variable) => Ok(variable.clone()),
+                            None => Err(format!("Variable not found"))
+                        }
+                    },
+                    None => {
+                        Err(format!("No function stacks somehow, underflow of stack"))
+                    }
+                }
+            },
             parser::Expr::Binary(left, op, right) => {
                 let left_val = self.eval_expr(*left)?;
                 let right_val = self.eval_expr(*right)?;
@@ -73,6 +86,7 @@ impl<'src> Runtime<'src> {
                     _ => Err("Type error: expected numbers".to_string()),
                 }
             },
+            parser::Expr::Str(str) => Ok(parser::Expr::Str(str)),
             parser::Expr::Record(records) => Ok(parser::Expr::Record(records)),
             
             _ => Err(format!("Unsupported expression: {:?}", expr)),
