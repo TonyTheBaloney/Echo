@@ -1,0 +1,10 @@
+main :: tX -> tY -> tZ -> Set
+main { x, y, {asd} } = {
+    let message = "hello" 
+        in expr;
+    let message = "hello";
+    shellHook = '''
+        cowsay ${message}
+    ''';
+
+}

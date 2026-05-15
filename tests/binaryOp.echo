@@ -1,0 +1,25 @@
+main = do 
+    // Adding two numbers
+    let t1 = 1 + 2; // 3
+    // Subtracting two numbers
+    let t2 = 4 - 3; // 1
+    // Adding two variables
+    let c = t1 + t2; // 4
+    // Subtracting two variables
+    let d = t1 - t2; // 2
+    
+    // Multiplication
+    let e = t1 * t2; // 3
+    // Division
+    let f = e / t1; // 1
+    // Modulo
+    let g = e % t1; // 0
+    // Exponentiation
+    let h = t1 ** 2; // 9
+    // Print results
+    //print (show c);
+    //print (show d);
+    //print (show e);
+    //print (show f);
+    //print (show g);
+    //print (show h);
